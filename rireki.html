@@ -76,6 +76,15 @@ var rows = [];
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+/** GASは「Fri Dec 25 2026 19:58:00 GMT+0900 (日本標準時)」の形で返してくるので、
+    「12/25 19:58」に直して表を狭くする */
+function fmtAt(v){
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return String(v || "");
+  var p = function(n){ return String(n).padStart(2, "0"); };
+  return (d.getFullYear() === new Date().getFullYear() ? "" : d.getFullYear() + "/") +
+         (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
 function yen(v){ var n = Number(String(v).replace(/[^0-9.-]/g,"")); 
   return (v && !isNaN(n) && n !== 0) ? "¥" + n.toLocaleString() : ""; }
 
@@ -111,7 +120,7 @@ function render(){
     '<th>顧客名</th><th>件名・メモ</th><th>金額</th></tr></thead><tbody>' +
     list.map(function(r){
       return "<tr>" +
-        '<td class="at">' + esc(r.at) + "</td>" +
+        '<td class="at">' + esc(fmtAt(r.at)) + "</td>" +
         "<td>" + esc(r.person) + "</td>" +
         "<td>" + esc(r.tool) + "</td>" +
         '<td><span class="badge">' + esc(r.type) + "</span></td>" +
