@@ -6,7 +6,7 @@ const check=mk($('fav').parentElement.parentElement,'label','')
 const pending=mk(check,'input');pending.type='checkbox';pending.onchange=render
 check.append(' 未対応のみ（端末内）')
 const norm=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/\s/g,'')
-const mk=(p,t,str='',cls='')=>{const a=document.createElement(t);a.textContent=str;a.className=cls;p.append(a);return a}
+function mk(p,t,str='',cls=''){const a=document.createElement(t);a.textContent=str;a.className=cls;p.append(a);return a}
 function button(p,t,f,on=false){let b=mk(p,'button',t,on?'on':'');b.onclick=f;return b}
 function link(p,t,url){if(!/^(https:\/\/|blob:)/i.test(url))return;let a=mk(p,'a',t,'pill');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
 function dateRange(str){
