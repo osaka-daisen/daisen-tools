@@ -66,6 +66,7 @@ function show(){
 }
 
 const load=el('load'),clearBtn=el('clear'),msg=el('msg')
+function notifyChange(){try{localStorage.setItem('property-refresh',Date.now().toString())}catch{}}
 function busy(flag){load.disabled=clearBtn.disabled=flag}
 function cache(action,value){
  return new Promise((resolve,reject)=>{
@@ -103,7 +104,7 @@ load.onclick=()=>folder.click();q.oninput=mode.onchange=show
 clearBtn.onclick=async()=>{
  if(!confirm('このブラウザに保存した一覧と図面を削除しますか？ 元のフォルダは残ります。'))return
  busy(true)
- try{await cache('delete');reset();load.textContent='専用フォルダを選択';msg.textContent='ブラウザ内の保存データを削除しました。'}
+ try{await cache('delete');notifyChange();reset();load.textContent='専用フォルダを選択';msg.textContent='ブラウザ内の保存データを削除しました。'}
  catch{msg.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。'}
  finally{busy(false)}
 }
@@ -125,7 +126,7 @@ folder.onchange=async()=>{
   }
   const data={items,blobs,missing,at:Date.now()}
   display(data)
-  try{await cache('put',data)}
+  try{await cache('put',data);notifyChange()}
   catch{msg.textContent='今回の表示のみです。保存容量またはブラウザの設定をご確認ください。'}
  }catch{msg.textContent='「物件一覧.json」が入った専用フォルダを選択してください。'}
  finally{busy(false)}
