@@ -17,12 +17,12 @@ small{margin-right:8px;padding:2px 10px}footer{justify-content:space-between}
 :target{}html.embedded main{margin:0 auto;width:96%}.embedded header a,.embedded h1{display:none}.embedded header{padding:10px 16px}.embedded header p{margin:0 0 8px}
 @media(max-width:520px){.card{padding:13px}h2{font-size:17px}section{gap:6px}input{width:100%}button,select{padding:8px}body{font-size:14px}}
 </style><main><header><a href="./">← 業務ホーム</a><h1>物件照合</h1>
-<p>「物件照合用」フォルダを選ぶと、この端末で一覧と図面を開けます。ファイルはサーバーに送信されません。</p>
+<p>初回のみ「物件照合用」を選択。次回からこのブラウザに保存した一覧と図面を表示します。共有端末ではご注意ください。</p>
 <button id="load">専用フォルダを選択</button><input type="file" id="folder" webkitdirectory multiple hidden></header>
-<p id="msg" role="status">フォルダ内の「物件一覧.json」と代表図面を使用します。</p>
+<p id="msg" role="status">保存済みの一覧を確認中…</p>
 <article hidden id="panel"><section><input type="search" id="q" aria-label="検索" placeholder="物件名・住所・会社名・年月で検索">
 <select id="mode" aria-label="絞り込み"><option>すべて</option><option>2027年以降</option><option>管理会社確認済</option><option>総戸数未確認</option></select>
-<b id="total"></b><button id="clear">一覧を閉じる</button></section>
+<b id="total"></b><button id="clear">保存データを削除</button></section>
 <div id="cards"></div></article></main>
 <script>
 const el=id=>document.getElementById(id), folder=el('folder'), q=el('q'), mode=el('mode'),list=el('cards')
@@ -64,22 +64,71 @@ function show(){
  el('total').textContent=list.children.length+' / '+rows.length+' 棟'
  if(!list.children.length)list.textContent='条件に合う物件はありません。'
 }
-el('load').onclick=()=>folder.click();el('clear').onclick=reset;q.oninput=mode.onchange=show
+
+const load=el('load'),clearBtn=el('clear'),msg=el('msg')
+function busy(flag){load.disabled=clearBtn.disabled=flag}
+function cache(action,value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('daisen-property-local-v1',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('snapshot')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const db=req.result
+   try{
+    const tx=db.transaction('snapshot',action==='get'?'readonly':'readwrite')
+    const store=tx.objectStore('snapshot')
+    tx.onabort=()=>{db.close();reject(tx.error)}
+    const op=action==='put'?store.put(value,'current'):store[action]('current')
+    tx.oncomplete=()=>{db.close();resolve(op.result)}
+   }catch(e){db.close();reject(e)}
+  }
+ })
+}
+function display(data){
+ reset();rows=data.items
+ for(const [k,b] of data.blobs)urls.set(k,URL.createObjectURL(b))
+ show();el('panel').hidden=false;load.textContent='フォルダから更新'
+ msg.textContent='取込 '+new Date(data.at).toLocaleString('ja-JP')+'　｜　図面 '+urls.size+'件　｜　更新は再取込で反映'+(data.missing?'　不足 '+data.missing+'件':'')
+}
+async function restore(){
+ busy(true)
+ try{
+  const data=await cache('get')
+  if(data)display(data)
+  else msg.textContent='初回のフォルダ選択後、自動表示されます。'
+ }catch{msg.textContent='保存データを開けません。フォルダを選択してください。'}
+ finally{busy(false)}
+}
+load.onclick=()=>folder.click();q.oninput=mode.onchange=show
+clearBtn.onclick=async()=>{
+ if(!confirm('このブラウザに保存した一覧と図面を削除しますか？ 元のフォルダは残ります。'))return
+ busy(true)
+ try{await cache('delete');reset();load.textContent='専用フォルダを選択';msg.textContent='ブラウザ内の保存データを削除しました。'}
+ catch{msg.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。'}
+ finally{busy(false)}
+}
 folder.onchange=async()=>{
  const files=new Map([...folder.files].filter(f=>f.webkitRelativePath.split('/').length===2).map(f=>[f.name,f]))
- folder.value=''; reset()
+ folder.value='';busy(true);msg.textContent='一覧と図面を取り込んでいます…'
  try{
-  rows=JSON.parse(await files.get('物件一覧.json').text())
+  const items=JSON.parse(await files.get('物件一覧.json').text()),blobs=new Map()
+  if(!Array.isArray(items)||!items.length)throw Error()
   let missing=0
-  for(const [v,docs] of rows){
-   if(v.length!==8||!v.every(x=>typeof x==='string'))throw Error()
+  for(const [v,docs] of items){
+   if(!Array.isArray(v)||v.length!==8||!v.every(x=>typeof x==='string')||!docs||typeof docs!=='object')throw Error()
    for(const key of Object.values(docs)){
+    if(blobs.has(key))continue
     const f=files.get(key)
     if(!f||!['application/pdf','image/png'].includes(f.type)){missing++;continue}
-    if(!urls.has(key))urls.set(key,URL.createObjectURL(f))
+    blobs.set(key,new Blob([await f.arrayBuffer()],{type:f.type}))
    }
   }
-  show();el('panel').hidden=false;el('msg').textContent='「—」は未確認または対象外です。'+(missing?' 見つからない図面 '+missing+'件':'')
- }catch{reset();el('msg').textContent='一覧を読み込めません。「物件一覧.json」が入ったフォルダを選択してください。'}
+  const data={items,blobs,missing,at:Date.now()}
+  display(data)
+  try{await cache('put',data)}
+  catch{msg.textContent='今回の表示のみです。保存容量またはブラウザの設定をご確認ください。'}
+ }catch{msg.textContent='「物件一覧.json」が入った専用フォルダを選択してください。'}
+ finally{busy(false)}
 }
+restore()
 </script></html>
