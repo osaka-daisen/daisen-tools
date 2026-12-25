@@ -40,18 +40,68 @@ dialog a.send{background:#fff4e1}
  nav .menu svg{color:inherit}
  iframe{min-width:0;height:100%}
 }
+#sales,.group,#more{display:none}
+@media(min-width:921px){
+ .unified header{padding:15px 12px;gap:8px}
+ .unified header strong{padding-bottom:12px}
+ .unified #sales,.unified #more{display:flex}.unified #more a{font-size:12px;color:#c2ded9;padding:6px 10px}
+ .unified .group{display:block;color:#a3cfc5;font-size:12px;letter-spacing:.13em;margin:4px 12px 0}
+ .unified nav{gap:2px}
+ .unified nav a,.unified nav button{padding:8px 13px;font-size:14px}
+ .unified nav .menu{margin-top:5px}
+ #sales button[aria-current=page]{background:#286057;color:white}
+}
 </style></head>
 <body>
 <header><strong>大泉衛生　業務ホーム</strong>
-<nav aria-label="業務メニュー">
+<span class="group">営業管理</span><nav id="sales" aria-label="営業管理"></nav><span class="group">書類・手配</span><nav aria-label="業務メニュー">
 <a target="_blank" rel="noopener" href="../estimate/"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5M14 3v5h5"/></svg>見積書</a>
 <button type="button" aria-haspopup="dialog" onclick="document.getElementById('contracts').showModal()"><svg viewBox="0 0 24 24"><path d="M13 3H4v18h16v-8M10 14l1-4 8-8 3 3-8 8zM8 17h7"/></svg>契約書 ▾</button>
 <a target="_blank" rel="noopener" href="../daisen-fax-tool/"><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg><span>送付状<span class="extra">・FAX</span></span></a>
 <a target="_blank" rel="noopener" href="../daisen-dispatch-tool/"><svg viewBox="0 0 24 24"><path d="M2 17V5h12v12H8M14 9h5l3 4v4h-2M14 17h2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>収集手配</a>
 <a target="_blank" rel="noopener" href="./rireki.html"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v6l4 2"/></svg>作成履歴</a>
 <a target="_blank" rel="noopener" class="menu" href="./tools-menu.html"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>全ツール</a>
-</nav></header>
-<iframe title="大泉衛生 営業ダッシュボード" src="../daisen-sales-tracker/"></iframe>
+</nav><nav id="more" aria-label="その他"><a href="../daisen-sales-tracker/before-home.html" target="_blank" rel="noopener">切替前の画面 ↗</a><a href="../daisen-sales-tracker/home-demo.html" target="_blank" rel="noopener">物件チェック・体験版 ↗</a></nav></header>
+<script>
+let observer; const wide=matchMedia('(min-width:921px)');
+function integrate(frame){
+ const sales=document.getElementById('sales');
+ document.body.classList.remove('unified');
+ observer?.disconnect();
+ sales.replaceChildren();
+ const doc=frame.contentDocument, root=doc?.getElementById('v-home')?.shadowRoot;
+ const items=root?.querySelectorAll('aside nav button[data-go]');
+ if(!items?.length)return;
+ const buttons=new Map();
+ for(const item of items){
+   const key=item.dataset.go,btn=item.cloneNode(true);
+   btn.onclick=()=>{
+     if(key==='home')doc.getElementById('t-home').click();
+     item.click();
+     sync();
+   };
+   sales.append(btn);
+   buttons.set(key,btn);
+ }
+ function sync(){
+   let key=doc.querySelector('.tabs [aria-selected=true]')?.id.slice(2);
+   if(key==='sum')key=({3:'follow',4:'docs'})[doc.getElementById('detailType')?.selectedIndex]||key;
+   buttons.forEach((btn,id)=>btn.setAttribute('aria-current',key===id?'page':'false'));
+ }
+ const local=doc.createElement('style');
+ local.textContent='aside,.bottom{display:none!important}main{margin-left:0!important}';
+ root.append(local);
+ const tabs=doc.createElement('style');
+ tabs.textContent='body>nav.tabs{display:none!important}';
+ doc.head.append(tabs); wide.onchange=()=>{local.media=tabs.media=wide.matches?'all':'not all'}; wide.onchange();
+ observer=new MutationObserver(sync);
+ observer.observe(doc.querySelector('nav.tabs'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+ doc.addEventListener('change',sync);
+ document.body.classList.add('unified');
+ sync();
+}
+</script>
+<iframe onload="integrate(this)" title="大泉衛生 営業ダッシュボード" src="../daisen-sales-tracker/"></iframe>
 <dialog id="contracts" aria-labelledby="contractTitle">
 <section><h2 id="contractTitle">契約書・手続き</h2><form method="dialog"><button aria-label="閉じる">×</button></form></section>
 <h3>社内で書類を作成</h3>
