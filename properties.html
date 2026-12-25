@@ -1,0 +1,60 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>物件照合｜大泉衛生</title>
+<style>
+body{margin:0;background:#f2f7f5;color:#153c39;font:15px/1.7 system-ui}main{margin:4vw auto;width:94%;max-width:1500px}
+header{background:#103e39;color:white;padding:24px 4%;border-radius:18px}a{color:#066e60}header a{color:#adf4df}h1{margin:12px 0 0}
+button,input,select{font:inherit;padding:10px 15px;border:1px solid #c7dad3;border-radius:9px;background:white;color:inherit;max-width:100%;box-sizing:border-box}
+button{background:#007967;color:white;cursor:pointer;border:none}header button{background:#a2ecd3;color:#103e39;font-weight:bold}
+section{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}input{flex:auto}div{overflow:auto;max-height:64vh;border-radius:12px}
+table{border-collapse:collapse;width:100%;background:white;min-width:1210px}th,td{text-align:left;padding:14px;border-bottom:1px solid #dfebe7}th{background:#d6eee7;position:sticky;top:0;white-space:nowrap}td a{display:block;white-space:nowrap}tr:hover{background:#f2faf8}
+</style><main><header><a href="./">← 業務ホーム</a><h1>物件照合</h1>
+<p>「物件照合用」フォルダを選ぶと、この端末で一覧と図面を開けます。ファイルはサーバーに送信されません。</p>
+<button id="load">専用フォルダを選択</button><input type="file" id="folder" webkitdirectory multiple hidden></header>
+<p id="msg" role="status">フォルダ内の「物件一覧.json」と代表図面を使用します。</p>
+<article hidden id="panel"><section><input type="search" id="q" aria-label="検索" placeholder="物件名・住所・会社名・年月で検索">
+<select id="mode" aria-label="絞り込み"><option>すべて</option><option>2027年以降</option><option>管理会社確認済</option><option>総戸数未確認</option></select>
+<b id="total"></b><button id="clear">一覧を閉じる</button></section>
+<div><table><thead><tr><th>建物名</th><th>所在地</th><th>竣工・予定</th><th>総戸数</th><th>管理会社</th><th>管理電話</th><th>掲載窓口</th><th>窓口電話</th><th>代表図面</th></tr></thead><tbody></tbody></table></div></article></main>
+<script>
+const el=id=>document.getElementById(id), folder=el('folder'), q=el('q'), mode=el('mode'),list=document.querySelector('tbody')
+let rows=[],urls=new Map()
+function reset(){
+ urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();rows=[];list.replaceChildren()
+ q.value='';mode.selectedIndex=0;el('panel').hidden=true;el('msg').textContent='専用フォルダを選択してください。'
+}
+const norm=x=>x.normalize('NFKC').toLowerCase().replace(/\s/g,'')
+function show(){
+ list.replaceChildren()
+ for(const [v,docs] of rows){
+  if(!norm(v.join(' ')).includes(norm(q.value))||![true,+v[2].slice(0,4)>=2027,v[4]!='—',v[3]=='—'][mode.selectedIndex])continue
+  const tr=list.insertRow()
+  v.forEach(x=>tr.insertCell().textContent=x)
+  const td=tr.insertCell()
+  for(const [label,key] of Object.entries(docs)){
+   if(!urls.has(key))continue
+   const a=document.createElement('a');a.href=urls.get(key);a.target='_blank';a.rel='noopener';a.textContent=label;td.append(a)
+  }
+  if(!td.children.length)td.textContent='—'
+ }
+ el('total').textContent=list.rows.length+' / '+rows.length+' 棟'
+}
+el('load').onclick=()=>folder.click();el('clear').onclick=reset;q.oninput=mode.onchange=show
+folder.onchange=async()=>{
+ const files=new Map([...folder.files].filter(f=>f.webkitRelativePath.split('/').length===2).map(f=>[f.name,f]))
+ folder.value=''; reset()
+ try{
+  rows=JSON.parse(await files.get('物件一覧.json').text())
+  let missing=0
+  for(const [v,docs] of rows){
+   if(v.length!==8||!v.every(x=>typeof x==='string'))throw Error()
+   for(const key of Object.values(docs)){
+    const f=files.get(key)
+    if(!f||!['application/pdf','image/png'].includes(f.type)){missing++;continue}
+    if(!urls.has(key))urls.set(key,URL.createObjectURL(f))
+   }
+  }
+  show();el('panel').hidden=false;el('msg').textContent='「—」は未確認または対象外です。'+(missing?' 見つからない図面 '+missing+'件':'')
+ }catch{reset();el('msg').textContent='一覧を読み込めません。「物件一覧.json」が入ったフォルダを選択してください。'}
+}
+</script></html>
