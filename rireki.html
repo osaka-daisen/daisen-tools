@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>書類の作成履歴｜大泉衛生</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{--teal:#00806f;--teal-d:#00614f;--teal-l:#e4f0ed;--teal-line:#c9e0d9;
+  --ink:#15201d;--ink-2:#3d4f49;--ink-3:#6b7d77;--paper:#f2f6f4;--card:#fff;--line:#dde6e2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"BIZ UDPGothic","Zen Kaku Gothic New",sans-serif;background:var(--paper);
+  color:var(--ink);font-size:15px;line-height:1.7;padding:0 0 60px}
+header{background:var(--teal);color:#fff;padding:16px 18px}
+header .ttl{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:18px}
+header .sub{font-size:12px;opacity:.85;margin-top:2px}
+header a{color:#fff;font-size:12px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input,.bar select{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:9px;background:#fff}
+.bar input{flex:1;min-width:200px}
+.bar button{font-family:inherit;font-size:13px;font-weight:700;padding:10px 16px;border:0;
+  border-radius:9px;background:var(--teal);color:#fff;cursor:pointer}
+.cnt{font-size:12.5px;color:var(--ink-3);margin-bottom:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.05)}
+th{background:var(--teal-l);color:var(--teal-d);font-size:12px;text-align:left;padding:10px 12px;
+  white-space:nowrap;border-bottom:1px solid var(--teal-line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.at{white-space:nowrap;color:var(--ink-3);font-size:12.5px}
+td.cl{font-weight:700}
+td.am{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:var(--teal-d);background:var(--teal-l);
+  border-radius:999px;padding:2px 9px;white-space:nowrap}
+.note{font-size:12.5px;color:var(--ink-3);margin-top:14px;line-height:1.9}
+.empty{background:#fff;border-radius:12px;padding:28px 18px;text-align:center;color:var(--ink-3);font-size:14px}
+@media(max-width:620px){
+  th:nth-child(3),td:nth-child(3){display:none}   /* 狭い画面ではツール名を隠す */
+  td.am{text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">書類の作成履歴</div>
+  <div class="sub">見積書・送付状などを作ると、ここに自動で残ります　<a href="./">← 業務ツールに戻る</a></div>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <input id="q" placeholder="顧客名・担当者・書類名でしぼりこむ">
+    <select id="limit">
+      <option value="100">直近100件</option>
+      <option value="200" selected>直近200件</option>
+      <option value="500">直近500件</option>
+    </select>
+    <button id="reload" type="button">再読み込み</button>
+  </div>
+  <p class="cnt" id="cnt">読み込んでいます…</p>
+  <div id="list"></div>
+  <p class="note">
+    ・この履歴は全員で共有しています。誰がどのお客様の書類をいつ作ったかが分かります。<br>
+    ・担当者名が空欄のものは、名前を登録する前に作られたものです。<br>
+    ・金額は見積書のときだけ入ります。
+  </p>
+</div>
+
+<script>
+var API = "https://script.google.com/macros/s/AKfycbzmSkDq9_8PAc706RNqccvp0zFKVcUiO2fkwYEAxzcE41-fgMbZ-EOf9dQz5wXXnRuW/exec";
+var rows = [];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function yen(v){ var n = Number(String(v).replace(/[^0-9.-]/g,"")); 
+  return (v && !isNaN(n) && n !== 0) ? "¥" + n.toLocaleString() : ""; }
+
+function load(){
+  $("cnt").textContent = "読み込んでいます…";
+  $("list").innerHTML = "";
+  fetch(API + "?action=list&limit=" + $("limit").value)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.ok) throw new Error(d.error || "読み込めませんでした");
+      rows = d.rows || [];
+      render();
+    })
+    .catch(function(e){
+      $("cnt").textContent = "";
+      $("list").innerHTML = '<div class="empty">まだ読み込めません。<br>' +
+        '<span style="font-size:12.5px">書類を1件も作っていないか、設定が終わっていない可能性があります。</span></div>';
+    });
+}
+
+function render(){
+  var q = $("q").value.trim();
+  var list = q ? rows.filter(function(r){
+    return (r.client + r.person + r.type + r.subject + r.tool).indexOf(q) >= 0;
+  }) : rows;
+  $("cnt").textContent = list.length + " 件" + (q ? "（「" + q + "」でしぼりこみ）" : "");
+  if (!list.length){
+    $("list").innerHTML = '<div class="empty">該当する履歴がありません。</div>';
+    return;
+  }
+  $("list").innerHTML =
+    '<table><thead><tr><th>日時</th><th>作成者</th><th>ツール</th><th>書類</th>' +
+    '<th>顧客名</th><th>件名・メモ</th><th>金額</th></tr></thead><tbody>' +
+    list.map(function(r){
+      return "<tr>" +
+        '<td class="at">' + esc(r.at) + "</td>" +
+        "<td>" + esc(r.person) + "</td>" +
+        "<td>" + esc(r.tool) + "</td>" +
+        '<td><span class="badge">' + esc(r.type) + "</span></td>" +
+        '<td class="cl">' + esc(r.client) + "</td>" +
+        "<td>" + esc(r.subject || r.memo) + "</td>" +
+        '<td class="am">' + esc(yen(r.amount)) + "</td>" +
+      "</tr>";
+    }).join("") + "</tbody></table>";
+}
+
+$("q").addEventListener("input", render);
+$("limit").addEventListener("change", load);
+$("reload").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
