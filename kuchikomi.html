@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>クチコミ依頼｜大泉衛生</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="クチコミ依頼"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{--teal:#00806f;--teal-d:#00614f;--teal-l:#e4f0ed;--teal-line:#c9e0d9;
+  --ink:#15201d;--ink-2:#3d4f49;--ink-3:#6b7d77;--paper:#f2f6f4;--card:#fff;--line:#dde6e2;
+  --warn:#b4451f;--warn-l:#fdeee8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"BIZ UDPGothic","Zen Kaku Gothic New",sans-serif;background:var(--paper);
+  color:var(--ink);font-size:15px;line-height:1.75;padding:0 0 60px}
+header{background:var(--teal);color:#fff;padding:16px 18px}
+header .ttl{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:18px}
+header .sub{font-size:12px;opacity:.88;margin-top:2px}
+header a{color:#fff;font-size:12px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:12px;padding:16px 16px 18px;margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:900;color:var(--teal-d);
+  margin-bottom:10px;display:flex;align-items:center;gap:7px}
+h2 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  background:var(--teal);color:#fff;border-radius:50%;font-size:12px;flex:0 0 auto}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+input[type=text],textarea,select{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;
+  border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:190px;line-height:1.8;font-size:13.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row>div{flex:1;min-width:170px}
+.ways{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.ways button{font-family:inherit;font-size:13px;font-weight:700;padding:9px 15px;border:1.5px solid var(--teal-line);
+  background:#fff;color:var(--teal-d);border-radius:999px;cursor:pointer}
+.ways button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn{font-family:inherit;font-size:14px;font-weight:700;padding:12px 18px;border:0;border-radius:9px;
+  background:var(--teal);color:#fff;cursor:pointer}
+.btn.sub{background:#fff;color:var(--teal-d);border:1.5px solid var(--teal-line)}
+.btn:active{opacity:.85}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cand button{font-family:inherit;font-size:12.5px;padding:7px 12px;border:1px solid var(--line);
+  background:#fff;border-radius:999px;cursor:pointer;color:var(--ink-2)}
+.cand button:hover{border-color:var(--teal);color:var(--teal-d)}
+.hint{font-size:12.5px;color:var(--ink-3);margin-bottom:10px;line-height:1.85}
+.warn{background:var(--warn-l);border-radius:10px;padding:13px 15px;font-size:12.5px;line-height:1.95;
+  color:#7d2f14}
+.warn b{color:var(--warn)}
+.done{font-size:13.5px}
+.done table{width:100%;border-collapse:collapse}
+.done td{padding:7px 2px;border-bottom:1px solid var(--line)}
+.done td.d{color:var(--ink-3);font-size:12px;white-space:nowrap;text-align:right}
+.stat{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.stat .big{font-family:"Zen Kaku Gothic New",sans-serif;font-size:30px;font-weight:900;color:var(--teal)}
+.stat .lb{font-size:12.5px;color:var(--ink-3)}
+.lnk{font-size:13px;word-break:break-all}
+.lnk a{color:var(--teal-d)}
+.ok{display:none;background:var(--teal-l);color:var(--teal-d);font-size:13px;font-weight:700;
+  border-radius:9px;padding:10px 13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">クチコミ依頼</div>
+  <div class="sub">お客様にGoogleのクチコミをお願いする　<a href="./">← 業務ツールに戻る</a></div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="stat">
+      <div><span class="big" id="n-done">–</span><span class="lb"> 件 お願いした</span></div>
+      <div><span class="lb">まずは</span> <span class="big" style="font-size:20px">5</span><span class="lb"> 件の投稿が目標</span></div>
+    </div>
+    <p class="hint" style="margin:10px 0 0">
+      同業者のクチコミは1〜5件、★1.0のところもあります。<strong>5件集まれば大阪市の廃棄物業者で一番の見え方</strong>になります。
+      いまの件数は <a href="https://www.google.com/maps?cid=6996569086193743942" target="_blank" rel="noopener">Googleマップ</a> で確認できます。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span>どのお客様にお願いしますか</h2>
+    <p class="hint">
+      <strong>「助かってます」と言ってもらえた直後がいちばん書いてもらえます。</strong>
+      回収を始めて1〜2か月、片付けが終わった直後、トラブルを無事に収めた直後も効きます。
+    </p>
+    <div class="row">
+      <div>
+        <label>お客様の名前</label>
+        <input type="text" id="client" placeholder="例：株式会社ABC／〇〇店" autocomplete="off">
+      </div>
+      <div>
+        <label>お名前（差出人）</label>
+        <input type="text" id="sender" placeholder="例：木村" autocomplete="off">
+      </div>
+    </div>
+    <label>最近このお客様の書類を作りました（押すと入ります）</label>
+    <div class="cand" id="cand"><span class="hint">読み込んでいます…</span></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>どうやってお願いしますか</h2>
+    <div class="ways" id="ways">
+      <button type="button" data-w="line" class="on">LINEで送る</button>
+      <button type="button" data-w="mail">メールで送る</button>
+      <button type="button" data-w="face">直接お願いする</button>
+      <button type="button" data-w="card">カードを渡す</button>
+    </div>
+    <textarea id="msg" readonly></textarea>
+    <div class="btns">
+      <button class="btn" type="button" id="copy">文面をコピー</button>
+      <button class="btn sub" type="button" id="copyurl">投稿URLだけコピー</button>
+      <a class="btn sub" href="./review_card.png" download="大泉衛生_クチコミ依頼カード.png"
+         style="text-decoration:none;display:inline-block">カードを保存（印刷用）</a>
+    </div>
+    <div class="ok" id="ok-copy">コピーしました。LINEやメールに貼り付けてください。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>お願いしたら記録する</h2>
+    <p class="hint">同じお客様に二度お願いしないため、また「次は誰に」を自動で出すために記録します。</p>
+    <div class="btns">
+      <button class="btn" type="button" id="record">このお客様にお願いした</button>
+    </div>
+    <div class="ok" id="ok-rec">記録しました。</div>
+  </div>
+
+  <div class="card">
+    <h2>これまでにお願いした先</h2>
+    <div class="done" id="done"><span class="hint">読み込んでいます…</span></div>
+  </div>
+
+  <div class="card">
+    <h2>やってはいけないこと</h2>
+    <div class="warn">
+      <b>値引き・粗品・サービスと引き換えに頼まない。</b>Googleの規約違反で、クチコミごと消されます。<br>
+      <b>「★5でお願いします」と星を指定しない。</b>これも違反です。<br>
+      <b>良い評価をくれそうな人だけを選んで頼まない。</b>同じ基準で声をかけてください。<br>
+      <b>一度に大量に頼まない。</b>不自然と判定されます。少しずつ、続けるのが一番確実です。<br>
+      ○ 正しい頼み方は「<strong>率直なご意見で構いません</strong>」＋「<strong>ご負担でしたら遠慮なく</strong>」の一言を添えることです。
+    </div>
+  </div>
+
+</div>
+
+<script>
+var API = "https://script.google.com/macros/s/AKfycbzmSkDq9_8PAc706RNqccvp0zFKVcUiO2fkwYEAxzcE41-fgMbZ-EOf9dQz5wXXnRuW/exec";
+var REVIEW_URL = "https://g.page/r/CUa4DrWDzhhhEAE/review";
+var TYPE = "クチコミ依頼";
+var way = "line";
+var rows = [];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function flash(id){ var e=$(id); e.style.display="block"; setTimeout(function(){ e.style.display="none"; }, 2600); }
+
+/** 文面を組み立てる。お客様名と差出人を入れた状態で出す。 */
+function build(){
+  var c = $("client").value.trim() || "〇〇";
+  var me = $("sender").value.trim() || "木村";
+  if (way === "line") {
+    return "いつもお世話になっております。大泉衛生の" + me + "です。\n\n" +
+      "突然のお願いで恐縮なのですが、もしお時間のある時で構いませんので、\n" +
+      "Googleのクチコミにご感想をいただけないでしょうか。\n\n" +
+      "これから業者を探される方の参考になればと思っております。\n" +
+      "星をつけて一言だけでも大変ありがたいです（30秒ほどで終わります）。\n\n" +
+      "▼こちらから投稿できます\n" + REVIEW_URL + "\n\n" +
+      "率直なご意見で構いません。もちろんご負担でしたら遠慮なくスルーしてください。\n" +
+      "今後ともよろしくお願いいたします。";
+  }
+  if (way === "mail") {
+    return "件名：【お願い】Googleクチコミご協力のお願い（大泉衛生）\n\n" +
+      c + "\nご担当者様\n\n" +
+      "いつも大変お世話になっております。\n大泉衛生株式会社の" + me + "です。\n\n" +
+      "このたびは弊社の回収をご利用いただき、誠にありがとうございます。\n" +
+      "おかげさまで滞りなく続けさせていただいております。\n\n" +
+      "さて、大変恐縮ながら一つお願いがございます。\n" +
+      "弊社のGoogleクチコミに、ご利用のご感想をお寄せいただけないでしょうか。\n\n" +
+      "事業系のごみ回収は業者選びの情報が少なく、どこに頼めばよいか分からず\n" +
+      "お困りの事業者様が多くいらっしゃいます。実際にご利用いただいている\n" +
+      "皆さまの声が、そうした方々の判断材料になればと考えております。\n\n" +
+      "▼投稿はこちらから（30秒ほどで完了します）\n" + REVIEW_URL + "\n\n" +
+      "改善すべき点がございましたら、その旨を率直にお書きいただいて構いません。\n" +
+      "今後のサービス向上に活かしてまいります。\n\n" +
+      "ご多用のところ恐れ入りますが、ご検討いただけますと幸いです。\n" +
+      "引き続きどうぞよろしくお願いいたします。\n\n" +
+      "-----------------------------------\n大泉衛生株式会社\n" +
+      "〒546-0032 大阪市東住吉区東田辺3-26-31\nTEL 06-6696-6789\nhttps://osaka-daisen.com";
+  }
+  if (way === "face") {
+    return "【その場で言う内容】\n\n" +
+      "「いつもありがとうございます。\n" +
+      " ひとつ厚かましいお願いなんですが、\n" +
+      " Googleのクチコミにひとこと書いていただけませんか。\n\n" +
+      " ごみの業者って探しても情報が出てこないので、\n" +
+      " 実際に使ってくださっている方の声が一番参考になるんです。\n\n" +
+      " 30秒くらいで終わります。\n" +
+      " 思ったとおりに書いてくださって構いません。\n" +
+      " もしお手間でしたら、ぜんぜん気にしないでください。」\n\n" +
+      "――――――――――――――――\n" +
+      "・カードをお渡しするか、その場でLINEに投稿URLを送ってください\n" +
+      "・「★5で」とは絶対に言わないこと（規約違反です）\n" +
+      "・断られても食い下がらないこと。次の機会にまた頼めます";
+  }
+  return "【カードを渡すとき】\n\n" +
+    "1. 下の「カードを保存（印刷用）」でPNGを保存する\n" +
+    "2. A6サイズ（はがきの半分）で印刷する\n" +
+    "3. 集金・訪問のついでに手渡す。ドライバーに持たせてもよい\n\n" +
+    "渡すときのひとこと：\n" +
+    "「いつもありがとうございます。\n" +
+    " よかったらここから感想をいただけると助かります。\n" +
+    " お手間でなければで結構です。」\n\n" +
+    "――――――――――――――――\n" +
+    "カードにはQRコードが入っているので、読み取るとすぐ投稿画面が開きます。\n" +
+    "請求書に同封する運用にすると、毎月すべてのお客様に届きます。";
+}
+
+function refresh(){ $("msg").value = build(); }
+
+$("ways").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  way = b.dataset.w;
+  Array.prototype.forEach.call($("ways").children, function(x){ x.classList.toggle("on", x === b); });
+  refresh();
+});
+$("client").addEventListener("input", refresh);
+$("sender").addEventListener("input", refresh);
+
+function copyText(t, okId){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ flash(okId); }, function(){ fallback(t, okId); });
+  } else { fallback(t, okId); }
+}
+function fallback(t, okId){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); flash(okId); } catch(e) { alert("コピーできませんでした。手で選択してください。"); }
+  document.body.removeChild(ta);
+}
+$("copy").addEventListener("click", function(){ copyText(build(), "ok-copy"); });
+$("copyurl").addEventListener("click", function(){ copyText(REVIEW_URL, "ok-copy"); });
+
+$("record").addEventListener("click", function(){
+  var c = $("client").value.trim();
+  if (!c) { alert("お客様の名前を入れてください。"); $("client").focus(); return; }
+  var wname = { line:"LINE", mail:"メール", face:"直接", card:"カード手渡し" }[way];
+  if (window.DocLog) {
+    DocLog.record({ type: TYPE, client: c, subject: wname });
+  }
+  flash("ok-rec");
+  // 画面にもすぐ反映させる（シートへの反映を待たない）
+  rows.unshift({ at: new Date().toString(), type: TYPE, client: c, subject: wname, person: "" });
+  render();
+  $("client").value = ""; refresh();
+});
+
+/** 共有シートを読んで「お願い済み」と「次の候補」を出す。
+    候補＝最近書類を作ったお客様で、まだお願いしていない先。
+    4か月止まっていた原因が「次に誰へ頼むか毎回考えること」だったので、ここを自動にする。 */
+function load(){
+  fetch(API + "?action=list&limit=500")
+    .then(function(r){ return r.json(); })
+    .then(function(d){ rows = (d && d.rows) || []; render(); })
+    .catch(function(){
+      $("cand").innerHTML = '<span class="hint">候補を読み込めませんでした。名前を直接入れてください。</span>';
+      $("done").innerHTML = '<span class="hint">読み込めませんでした。</span>';
+      $("n-done").textContent = "–";
+    });
+}
+
+function render(){
+  var asked = rows.filter(function(r){ return r.type === TYPE; });
+  var askedNames = {};
+  asked.forEach(function(r){ askedNames[r.client] = true; });
+
+  $("n-done").textContent = asked.length;
+
+  // お願い済み
+  $("done").innerHTML = asked.length
+    ? "<table>" + asked.map(function(r){
+        return "<tr><td>" + esc(r.client) + "</td><td>" + esc(r.subject) +
+               '</td><td class="d">' + esc(fmtAt(r.at)) + "</td></tr>";
+      }).join("") + "</table>"
+    : '<span class="hint">まだありません。ここから1件目を。</span>';
+
+  // 候補（書類を作った先のうち、まだお願いしていないお客様）
+  var seen = {}, cands = [];
+  rows.forEach(function(r){
+    var c = (r.client || "").trim();
+    if (!c || r.type === TYPE) return;
+    if (askedNames[c] || seen[c]) return;
+    seen[c] = true; cands.push(c);
+  });
+  $("cand").innerHTML = cands.length
+    ? cands.slice(0, 20).map(function(c){
+        return '<button type="button" data-c="' + esc(c) + '">' + esc(c) + "</button>";
+      }).join("")
+    : '<span class="hint">まだ候補がありません。見積書や送付状を作ると、ここに出てきます。</span>';
+}
+
+function fmtAt(v){
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return "";
+  return (d.getMonth() + 1) + "/" + d.getDate();
+}
+
+$("cand").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  $("client").value = b.dataset.c; refresh(); $("client").scrollIntoView({block:"center"});
+});
+
+$("sender").value = (window.DocLog && DocLog.getPerson()) || "";
+refresh();
+load();
+</script>
+</body>
+</html>
