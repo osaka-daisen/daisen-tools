@@ -71,6 +71,17 @@ function integrate(frame){
  observer?.disconnect();
  sales.replaceChildren();
  const doc=frame.contentDocument, root=doc?.getElementById('v-home')?.shadowRoot;
+ const find=doc?.getElementById('v-find');
+ if(find&&!find.querySelector('#propertyCards')){
+   const box=doc.createElement('details'),toggle=doc.createElement('summary'),view=doc.createElement('iframe');
+   box.id='propertyCards';
+   box.style.cssText='background:white;border:1px solid #d7e6e1;border-radius:16px;margin-bottom:16px;overflow:hidden';
+   toggle.textContent='物件から探す　｜　建物・管理会社・図面';
+   toggle.style.cssText='padding:16px;cursor:pointer;font-weight:bold;color:#007d70';
+   view.title='物件照合';view.style.cssText='width:100%;height:72vh;display:block;border:0';
+   box.ontoggle=()=>{if(box.open&&!view.hasAttribute('src'))view.src=new URL('./properties.html#cards',location.href).href};
+   box.append(toggle,view);find.prepend(box);
+ }
  const items=root?.querySelectorAll('aside nav button[data-go]');
  if(!items?.length)return;
  const buttons=new Map();

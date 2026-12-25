@@ -6,8 +6,16 @@ body{margin:0;background:#f2f7f5;color:#153c39;font:15px/1.7 system-ui}main{marg
 header{background:#103e39;color:white;padding:24px 4%;border-radius:18px}a{color:#066e60}header a{color:#adf4df}h1{margin:12px 0 0}
 button,input,select{font:inherit;padding:10px 15px;border:1px solid #c7dad3;border-radius:9px;background:white;color:inherit;max-width:100%;box-sizing:border-box}
 button{background:#007967;color:white;cursor:pointer;border:none}header button{background:#a2ecd3;color:#103e39;font-weight:bold}
-section{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}input{flex:auto}div{overflow:auto;max-height:64vh;border-radius:12px}
-table{border-collapse:collapse;width:100%;background:white;min-width:1210px}th,td{text-align:left;padding:14px;border-bottom:1px solid #dfebe7}th{background:#d6eee7;position:sticky;top:0;white-space:nowrap}td a{display:block;white-space:nowrap}tr:hover{background:#f2faf8}
+section{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}input{flex:auto}
+main{max-width:880px}#cards{display:grid;gap:12px}
+.card{background:white;border:1px solid #d3e5df;border-left:5px solid #008575;border-radius:16px;padding:18px 22px;overflow-wrap:anywhere}
+h2{font-size:19px;color:#112333;margin:0 0 6px}.facts{background:#f1f7f5;padding:12px;border-radius:10px;margin:12px 0}
+.links,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a,small,time{background:#e2f1ed;border-radius:24px;text-decoration:none;color:#006d62;font-weight:700;padding:5px 13px;font-size:14px;display:inline-block}
+small{margin-right:8px;padding:2px 10px}footer{justify-content:space-between}
+.card p{margin:3px 0;color:#536d70}.card a:hover{background:#cce9e1}
+:target{}html.embedded main{margin:0 auto;width:96%}.embedded header a,.embedded h1{display:none}.embedded header{padding:10px 16px}.embedded header p{margin:0 0 8px}
+@media(max-width:520px){.card{padding:13px}h2{font-size:17px}section{gap:6px}input{width:100%}button,select{padding:8px}body{font-size:14px}}
 </style><main><header><a href="./">← 業務ホーム</a><h1>物件照合</h1>
 <p>「物件照合用」フォルダを選ぶと、この端末で一覧と図面を開けます。ファイルはサーバーに送信されません。</p>
 <button id="load">専用フォルダを選択</button><input type="file" id="folder" webkitdirectory multiple hidden></header>
@@ -15,9 +23,10 @@ table{border-collapse:collapse;width:100%;background:white;min-width:1210px}th,t
 <article hidden id="panel"><section><input type="search" id="q" aria-label="検索" placeholder="物件名・住所・会社名・年月で検索">
 <select id="mode" aria-label="絞り込み"><option>すべて</option><option>2027年以降</option><option>管理会社確認済</option><option>総戸数未確認</option></select>
 <b id="total"></b><button id="clear">一覧を閉じる</button></section>
-<div><table><thead><tr><th>建物名</th><th>所在地</th><th>竣工・予定</th><th>総戸数</th><th>管理会社</th><th>管理電話</th><th>掲載窓口</th><th>窓口電話</th><th>代表図面</th></tr></thead><tbody></tbody></table></div></article></main>
+<div id="cards"></div></article></main>
 <script>
-const el=id=>document.getElementById(id), folder=el('folder'), q=el('q'), mode=el('mode'),list=document.querySelector('tbody')
+const el=id=>document.getElementById(id), folder=el('folder'), q=el('q'), mode=el('mode'),list=el('cards')
+if(location.hash==='#cards')document.documentElement.classList.add('embedded')
 let rows=[],urls=new Map()
 function reset(){
  urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();rows=[];list.replaceChildren()
@@ -28,16 +37,32 @@ function show(){
  list.replaceChildren()
  for(const [v,docs] of rows){
   if(!norm(v.join(' ')).includes(norm(q.value))||![true,+v[2].slice(0,4)>=2027,v[4]!='—',v[3]=='—'][mode.selectedIndex])continue
-  const tr=list.insertRow()
-  v.forEach(x=>tr.insertCell().textContent=x)
-  const td=tr.insertCell()
+
+  const card=document.createElement('article');card.className='card';list.append(card)
+  function put(parent,tag,text,cls=''){
+   const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node
+  }
+  const val=x=>x==='—'?'未確認':x
+  const title=put(card,'h2','')
+  put(title,'small','物件');title.append(v[0])
+  put(card,'p',v[1])
+  put(card,'div','総戸数　'+(v[3]==='—'?'未確認':v[3]+'戸')+'　　管理会社　'+val(v[4]),'facts')
+  if(v[5]!=='—')put(card,'p','管理会社電話　'+v[5])
+  if(v[6]!==v[4]||v[7]!==v[5]||v[4]==='—')put(card,'p','掲載窓口　'+val(v[6])+'　'+val(v[7]))
+  const links=put(card,'div','','links')
   for(const [label,key] of Object.entries(docs)){
    if(!urls.has(key))continue
-   const a=document.createElement('a');a.href=urls.get(key);a.target='_blank';a.rel='noopener';a.textContent=label;td.append(a)
+   const a=put(links,'a',label+' 図面 ↗');a.href=urls.get(key);a.target='_blank';a.rel='noopener'
   }
-  if(!td.children.length)td.textContent='—'
+  if(!links.children.length)put(links,'p','図面未登録')
+  const foot=put(card,'footer','')
+  put(foot,'time','竣工（予定含む） '+val(v[2]).replace(/^(\d{4})\/(\d+)$/,(_,y,m)=>y+'年'+Number(m)+'月'))
+  const more=put(foot,'button','詳細')
+  const extra=put(card,'div','物件名　'+v[0]+' ／ 掲載窓口　'+val(v[6])+' ／ 電話　'+val(v[7])+' ／ 管理会社　'+val(v[4])+' ／ 管理電話　'+val(v[5]),'facts')
+  extra.hidden=true;more.onclick=()=>{extra.hidden=!extra.hidden;more.textContent=extra.hidden?'詳細':'閉じる'}
  }
- el('total').textContent=list.rows.length+' / '+rows.length+' 棟'
+ el('total').textContent=list.children.length+' / '+rows.length+' 棟'
+ if(!list.children.length)list.textContent='条件に合う物件はありません。'
 }
 el('load').onclick=()=>folder.click();el('clear').onclick=reset;q.oninput=mode.onchange=show
 folder.onchange=async()=>{
