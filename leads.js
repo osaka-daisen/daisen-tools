@@ -59,10 +59,10 @@ async function properties(){
  for(let [name,ad,date,company,tel,source] of added){
  let cat=source.startsWith('住宅')?2:1
  let same=props.find(x=>clean(x.name)===clean(name)&&(clean(ad)===clean(x.ad)||clean(ad).startsWith(clean(x.ad)+'-')||clean(x.ad).startsWith(clean(ad)+'-')))
- if(same){merged++;same.cat|=cat;same.kind=['種別未確認','テナント','マンション・アパート','店舗併設住宅'][same.cat];if(!dateRange(same.date)&&dateRange(date))same.date=date;same.note+=' ／ '+source;continue}
+ if(same){merged++;same.cat|=cat;same.kind=['種別未確認','テナント','マンション・アパート','店舗併設住宅'][same.cat];if(!dateRange(same.date)&&dateRange(date))same.date=date;same.note+=' ／ '+source+' '+company+' '+tel;continue}
  props.push({s:3,name,ad,date,cat,kind:cats[cat],extra:'未確認',links:[],note:source+' ／ 掲載窓口 '+company+' '+tel,tag:''})
  }
- if(added.length)state=(data?state:'図面フォルダ未取込')+' ／ 追加 '+added.length+'行・重複 '+merged+'件・合計 '+props.length+'棟（竣工未確認は「過去も含む」で表示）'
+ if(added.length)state=(data?state:'図面フォルダ未取込')+' ／ 追加 '+added.length+'行・重複 '+merged+'件・合計 '+props.length+'棟 ／ 竣工未確認 '+props.filter(x=>!dateRange(x.date)).length+'棟'
  }catch{state='物件を読み込めません'}
  render()
 }
@@ -74,7 +74,8 @@ function render(){
  r.key=id(r);r.range=dateRange(r.date)
  let city=$('city').value
  if(city&&((city==='堺市')!==r.ad.includes('堺市')))return false
- if(limit!=='all'&&(r.range?r.range[1]<today||(+limit&&r.range[0]>today+limit*86400000):r.s===3||+limit))return false
+ if(limit==='unknown'&&(r.s!==3||r.range))return false
+ if(limit!=='unknown'&&limit!=='all'&&(r.range?r.range[1]<today||(+limit&&r.range[0]>today+limit*86400000):r.s===3||+limit))return false
  if($('fav').checked&&!stars.has(r.key))return false
  if(pending.checked&&done.has(r.key))return false
  return norm([r.name,r.ad,r.extra,r.kind,r.note,...r.links.map(x=>x[0])].join(' ')).includes(norm($('query').value))
@@ -93,7 +94,7 @@ function render(){
  rows.sort((a,b)=>($('sort').selectedIndex?Number(b.tag==='新着')-Number(a.tag==='新着'):0)||((a.range?.[0]??Infinity)-(b.range?.[0]??Infinity)))
  $('count').textContent=srcs[src]+'　'+rows.length+'件'
  $('layout').className=view?'single layout':'layout';$('side').hidden=view===1;$('cards').hidden=view===2
- $('status').textContent=['求人 '+(doc.querySelector('#jdCount')?.textContent||'読込中'),'食べログ '+(doc.querySelector('#fd-count')?.textContent||doc.querySelector('#fd-status')?.textContent||'読込中'),state+(props.length?' ／ 今月以降の竣工候補 '+props.filter(x=>dateRange(x.date)?.[1]>=today).length+'棟（全取込分）':'')].join('　／　')
+ $('status').textContent=['求人 '+(doc.querySelector('#jdCount')?.textContent||'読込中'),'食べログ '+(doc.querySelector('#fd-count')?.textContent||doc.querySelector('#fd-status')?.textContent||'読込中'),state+(props.length?' ／ 今日以降の竣工候補（当月含む） '+props.filter(x=>dateRange(x.date)?.[1]>=today).length+'棟（全取込分）':'')].join('　／　')
  $('cards').replaceChildren()
  if(!rows.length)mk($('cards'),'p','該当する候補がありません。絞り込み条件と取得状況をご確認ください。','empty')
  const current=rows.find(r=>r.key===selected)||rows[0]
