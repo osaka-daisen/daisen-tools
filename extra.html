@@ -1,13 +1,15 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none'"><title>追加物件の取込</title>
 <style>body{max-width:680px;margin:6vh auto;padding:20px;font:16px/1.8 sans-serif;color:#13453e}textarea{width:100%;height:160px}button,a{padding:12px;background:#007967;color:white;border:0;border-radius:8px;margin:5px}</style>
 <h1>追加物件の取込</h1>このブラウザだけに保存します。図面フォルダはそのまま使えます。追加分はこの画面で削除できます。<p>物件名・住所・竣工月・窓口・電話・出典の順で JSON 配列を貼り付けてください。</p>
-<textarea aria-label="追加物件"></textarea><button id=save>追加保存</button><button id=exporter>控えを保存</button><button id=clearAll>追加分を削除</button><p id=result></p><a href="./">業務ホームへ</a>
+<textarea aria-label="追加物件"></textarea><button id=save>追加保存</button><button id=verified>建物詳細を照合保存</button><button id=exporter>控えを保存</button><button id=clearAll>追加分を削除</button><p id=result></p><a href="./">業務ホームへ</a>
 <script>
 const k='daisenExtra31',read=()=>JSON.parse(localStorage.getItem(k)||'[]'),area=document.querySelector('textarea')
+verified.onclick=()=>{try{let a=JSON.parse(area.value);if(!Array.isArray(a)||!a.every(x=>Array.isArray(x)&&x.length===6&&x.every(z=>typeof z==='string'&&z.length<200)&&x[0]&&/^(大阪市|堺市)/.test(x[1])))throw Error()
+ let b=JSON.parse(localStorage.getItem('verified31')||'[]');let data=[...new Map([...b,...a].map(x=>[JSON.stringify(x.slice(0,2)),x])).values()];localStorage.setItem('verified31',JSON.stringify(data));area.value='';result.textContent='建物詳細 '+data.length+'行'}catch{result.textContent='形式または容量を確認してください'}}
 function status(){result.textContent='保存済み '+read().length+' 行'}
 save.onclick=()=>{try{let a=JSON.parse(area.value);if(!Array.isArray(a)||!a.every(x=>Array.isArray(x)&&x.length===6&&x.every(y=>typeof y==='string'&&y.length<300)&&x[0]&&/^(大阪市|堺市)/.test(x[1])&&/^(住宅|事業)/.test(x[5])))throw Error()
 localStorage.setItem(k,JSON.stringify([...new Map([...read(),...a].map(x=>[JSON.stringify([x[0],x[1],x[5],x[3],x[4]]),x])).values()]));area.value='';status()}catch{result.textContent='形式または保存容量を確認してください'}}
-clearAll.onclick=()=>{if(confirm('追加分のみ削除しますか？')){localStorage.removeItem(k);status()}}
+clearAll.onclick=()=>{if(confirm('追加分と建物詳細を削除しますか？')){localStorage.removeItem(k);localStorage.removeItem('verified31');status()}}
 exporter.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(read())],{type:'application/json'}));a.download='追加物件.json';a.click()}
 status()
 </script>

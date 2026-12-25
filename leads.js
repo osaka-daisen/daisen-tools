@@ -48,6 +48,7 @@ async function properties(){
  let blob=data.blobs.get(key);if(!blob)continue
  let url=URL.createObjectURL(blob);urls.push(url);links.push([label+' 図面',url])
  }
+ if(/^堺市/.test(v[1])&&category===2)continue
  let kind=category??(/マンション|アパート|レジデンス/.test(v[0])?2:/テナント|店舗|倉庫|事務所/.test(v[0])?1:0)
  props.push({s:3,name:v[0],ad:v[1],date:v[2],extra:v[3]==='—'?'未確認':v[3]+'戸',kind:['種別未確認','テナント','マンション・アパート','店舗併設住宅'][kind],cat:kind,links,note:'管理会社　'+[v[4],v[5]].filter(x=>x!=='—').join(' ' )+'　／　掲載窓口　'+v[6]+' '+v[7],tag:''})
  }
@@ -57,12 +58,23 @@ async function properties(){
  const clean=x=>norm(x).replace(/大阪府|[（(]仮称[)）]|【新築】|[・.]/g,'').replace(/丁目|番地?|号|−|ー$/g,'-').replace(/-$/,'')
  let merged=0
  for(let [name,ad,date,company,tel,source] of added){
+ if(ad.startsWith('堺市')&&source.startsWith('住宅'))continue
  let cat=source.startsWith('住宅')?2:1
  let same=props.find(x=>clean(x.name)===clean(name)&&(clean(ad)===clean(x.ad)||clean(ad).startsWith(clean(x.ad)+'-')||clean(x.ad).startsWith(clean(ad)+'-')))
  if(same){merged++;same.cat|=cat;same.kind=['種別未確認','テナント','マンション・アパート','店舗併設住宅'][same.cat];if(!dateRange(same.date)&&dateRange(date))same.date=date;same.note+=' ／ '+source+' '+company+' '+tel;continue}
  props.push({s:3,name,ad,date,cat,kind:cats[cat],extra:'未確認',links:[],note:source+' ／ 掲載窓口 '+company+' '+tel,tag:''})
  }
- if(added.length)state=(data?state:'図面フォルダ未取込')+' ／ 追加 '+added.length+'行・重複 '+merged+'件・合計 '+props.length+'棟 ／ 竣工未確認 '+props.filter(x=>!dateRange(x.date)).length+'棟'
+ const records=JSON.parse(localStorage.getItem('verified31')||'[]')
+ let checked=0
+ for(let [name,ad,date,units,manager,phone] of records){
+ let list=props.filter(p=>clean(p.name)===clean(name)&&[clean(p.ad),clean(ad)].every(x=>x)&& (clean(ad).startsWith(clean(p.ad))||clean(p.ad).startsWith(clean(ad))))
+ if(list.length!==1)continue
+ let x=list[0];checked++
+ if(dateRange(date))x.date=date
+ if(units&&/^[0-9]+戸$/.test(units))x.extra=units
+ x.note='管理会社 '+[manager,phone].filter(Boolean).join(' ')+' ／ '+x.note
+ }
+ if(added.length)state=(data?state:'図面フォルダ未取込')+' ／ 堺市住宅除外・詳細照合 '+checked+'棟 ／ 重複 '+merged+'件・合計 '+props.length+'棟 ／ 竣工未確認 '+props.filter(x=>!dateRange(x.date)).length+'棟'
  }catch{state='物件を読み込めません'}
  render()
 }
@@ -128,7 +140,7 @@ for(let k of ['query','city','period','sort','fav'])$(k).oninput=render
 $('refresh').onclick=properties
 const observer=new MutationObserver(()=>render())
 for(let key of ['jdCards','fd-list','jdCount','fd-count'])observer.observe(doc.getElementById(key),{subtree:true,childList:true,characterData:true})
-window.addEventListener('storage',e=>{if(e.key==='property-refresh'||e.key==='daisenExtra31')properties()})
+window.addEventListener('storage',e=>{if(e.key==='property-refresh'||e.key==='daisenExtra31'||e.key==='verified31')properties()})
 window.addEventListener('pageshow',()=>render())
 let day=new Date().toDateString()
 setInterval(()=>{if(day!==new Date().toDateString()){day=new Date().toDateString();render()}},60000)
