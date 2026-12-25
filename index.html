@@ -80,7 +80,7 @@ function integrate(frame){
    if(!original.open){
     original.append(toggle,...Array.from(find.children));
     view.id='leadSearch';view.title='営業先を探す';view.style.cssText='display:block;width:100%;height:calc(100dvh - 170px);min-height:500px;border:0';
-    view.src=new URL('./leads.html?v=2',location.href).href;
+    view.src=new URL('./leads.html?v=3',location.href).href;
     find.append(view,original);
     const css=doc.createElement('style');
     css.textContent='.wrap:has(#v-find:not([hidden])){max-width:1350px;padding:4px}';

@@ -82,7 +82,7 @@ function render(){
  rows.sort((a,b)=>($('sort').selectedIndex?Number(b.tag==='新着')-Number(a.tag==='新着'):0)||((a.range?.[0]??Infinity)-(b.range?.[0]??Infinity)))
  $('count').textContent=srcs[src]+'　'+rows.length+'件'
  $('layout').className=view?'single layout':'layout';$('side').hidden=view===1;$('cards').hidden=view===2
- $('status').textContent=['求人 '+(doc.querySelector('#jdCount')?.textContent||'読込中'),'食べログ '+(doc.querySelector('#fd-count')?.textContent||doc.querySelector('#fd-status')?.textContent||'読込中'),state].join('　／　')
+ $('status').textContent=['求人 '+(doc.querySelector('#jdCount')?.textContent||'読込中'),'食べログ '+(doc.querySelector('#fd-count')?.textContent||doc.querySelector('#fd-status')?.textContent||'読込中'),state+(props.length?' ／ 今月以降の竣工候補 '+props.filter(x=>dateRange(x.date)?.[1]>=today).length+'棟（全取込分）':'')].join('　／　')
  $('cards').replaceChildren()
  if(!rows.length)mk($('cards'),'p','該当する候補がありません。絞り込み条件と取得状況をご確認ください。','empty')
  const current=rows.find(r=>r.key===selected)||rows[0]
@@ -101,27 +101,16 @@ function render(){
  let foot=mk(a,'footer')
  for(let [t,url] of r.links)link(foot,t,url)
  button(foot,done.has(r.key)?'✓ 対応済み':'未対応',()=>{done.has(r.key)?done.delete(r.key):done.add(r.key);try{localStorage.setItem('leadDoneV1',JSON.stringify([...done]))}catch{}render()})
- button(foot,'地図',()=>{selected=r.key;view=0;render();map(r);$('side').scrollIntoView({block:'nearest'})})
+ button(foot,'地図',()=>{selected=r.key;view=0;render();drawAll(rows,r);$('side').scrollIntoView({block:'nearest'})})
  if(r.go)button(foot,'案件登録',()=>r.go.click(),true)
  else button(foot,'詳細',()=>{ $('info').replaceChildren();mk($('info'),'h2',r.name);mk($('info'),'p',[r.ad,r.kind,r.date,r.extra,r.note].join('　'));for(let [t,url] of r.links)link($('info'),t,url);$('modal').showModal()})
  }
- if($('side').dataset.id!==current?.key||!current){
- $('side').dataset.id=current?.key||'';$('map').replaceChildren();$('selection').replaceChildren()
- if(current){
- mk($('selection'),'h2',current.name);mk($('selection'),'p',current.ad)
- button($('selection'),'Google マップに表示',()=>map(current),true)
- mk($('map'),'p','地図を表示すると、選択した住所が Google に送信されます。','empty')
- }
- }
+ if(view!==1&&typeof L!=='undefined')drawAll(rows)
 }
 function map(r){
  if(r.s===3&&!confirm('この物件の住所をGoogle マップに送信して表示しますか？'))return
- $('map').replaceChildren()
- const q=encodeURIComponent('大阪府'+r.ad)
- let frame=mk($('map'),'iframe');frame.title='所在地';frame.referrerPolicy='no-referrer';frame.src='https://www.google.com/maps?q='+q+'&output=embed'
- link($('map'),'別画面で開く ↗','https://www.google.com/maps/search/?api=1&query='+q)
+ window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('大阪府'+r.ad),'_blank','noopener,noreferrer')
 }
-
 $('reset').onclick=()=>{src=cat=metric=0;$('query').value='';pending.checked=$('fav').checked=false;for(let k of ['city','period','sort'])$(k).selectedIndex=0;render()}
 for(let k of ['query','city','period','sort','fav'])$(k).oninput=render
 $('refresh').onclick=properties
